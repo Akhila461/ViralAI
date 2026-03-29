@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ViralAI — Social Media Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f4ff; color: #1a1a2e; min-height: 100vh; }
+    .app { max-width: 700px; margin: 0 auto; padding: 2rem 1rem; }
+    .brand { text-align: center; margin-bottom: 2rem; }
+    .brand h1 { font-size: 28px; font-weight: 700; color: #534AB7; }
+    .brand p { font-size: 15px; color: #666; margin-top: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 1.25rem; border-bottom: 2px solid #e0deff; padding-bottom: 0; flex-wrap: wrap; }
+    .tab { padding: 10px 18px; font-size: 14px; cursor: pointer; border: none; background: none; color: #888; border-bottom: 3px solid transparent; margin-bottom: -2px; font-weight: 500; }
+    .tab.active { color: #534AB7; border-bottom-color: #534AB7; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #fff; border: 1px solid #e0deff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+    label { font-size: 13px; color: #666; margin-bottom: 4px; display: block; }
+    .field { margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; background: #fafafa; color: #1a1a2e; font-family: inherit; outline: none; }
+    input:focus, textarea:focus { border-color: #7F77DD; }
+    textarea { resize: vertical; min-height: 75px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip { padding: 7px 16px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; cursor: pointer; background: #fafafa; color: #666; transition: all 0.15s; }
+    .chip.active { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; font-weight: 500; }
+    .btn { width: 100%; padding: 13px; background: #534AB7; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px; transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.88; }
+    .result { background: #f5f4ff; border: 1px solid #e0deff; border-radius: 12px; padding: 1.25rem; margin-top: 1rem; font-size: 14px; line-height: 1.9; color: #1a1a2e; white-space: pre-wrap; display: none; }
+    .result.show { display: block; }
+    .copy-btn { margin-top: 10px; padding: 8px 18px; font-size: 13px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #534AB7; cursor: pointer; font-weight: 500; }
+    .copy-btn:hover { background: #f0efff; }
+    footer { text-align: center; margin-top: 2rem; font-size: 13px; color: #aaa; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <h1>ViralAI Studio</h1>
+    <p>Three AI tools. Zero cost. Infinite creativity.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">Story + Meme</button>
+    <button class="tab" onclick="switchTab(1)">My Life as a Movie</button>
+    <button class="tab" onclick="switchTab(2)">Caption Generator</button>
+  </div>
+
+  <!-- PANEL 1: Story + Meme -->
+  <div class="panel active" id="panel0">
+    <div class="card">
+      <div class="field">
+        <label>What's the topic or mood?</label>
+        <input type="text" id="meme-topic" placeholder="e.g. Monday mornings, exam stress, pizza at midnight..." />
+      </div>
+      <div class="field">
+        <label>Story style</label>
+        <div class="chip-row" id="meme-style">
+          <div class="chip active" data-val="dramatic">Dramatic</div>
+          <div class="chip" data-val="funny">Funny</div>
+          <div class="chip" data-val="motivational">Motivational</div>
+          <div class="chip" data-val="cringe">Cringe</div>
+          <div class="chip" data-val="savage">Savage</div>
+        </div>
+      </div>
+      <button class="btn" onclick="generateMeme()">Generate story + meme caption</button>
+    </div>
+    <div class="result" id="meme-result"></div>
+    <button class="copy-btn" id="meme-copy" style="display:none" onclick="copyText('meme-result')">Copy to clipboard</button>
+  </div>
+
+  <!-- PANEL 2: My Life as a Movie -->
+  <div class="panel" id="panel1">
+    <div class="card">
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="movie-name" placeholder="e.g. Arjun" />
+      </div>
+      <div class="field">
+        <label>Your biggest strength</label>
+        <input type="text" id="movie-strength" placeholder="e.g. never giving up, making people laugh..." />
+      </div>
+      <div class="field">
+        <label>Your biggest struggle</label>
+        <input type="text" id="movie-struggle" placeholder="e.g. waking up early, exams, overthinking..." />
+      </div>
+      <div class="field">
+        <label>Your dream</label>
+        <input type="text" id="movie-dream" placeholder="e.g. becoming a coder, travelling the world..." />
+      </div>
+      <div class="field">
+        <label>Movie genre</label>
+        <div class="chip-row" id="movie-genre">
+          <div class="chip active" data-val="action thriller">Action</div>
+          <div class="chip" data-val="romantic comedy">Rom-com</div>
+          <div class="chip" data-val="inspirational">Inspirational</div>
+          <div class="chip" data-val="mystery">Mystery</div>
+        </div>
+      </div>
+      <button class="btn" onclick="generateMovie()">Turn my life into a movie</button>
+    </div>
+    <div class="result" id="movie-result"></div>
+    <button class="copy-btn" id="movie-copy" style="display:none" onclick="copyText('movie-result')">Copy to clipboard</button>
+  </div>
+
+  <!-- PANEL 3: Caption Generator -->
+  <div class="panel" id="panel2">
+    <div class="card">
+      <div class="field">
+        <label>Describe your photo or moment</label>
+        <textarea id="caption-desc" placeholder="e.g. me at the beach at sunset with friends, laughing..."></textarea>
+      </div>
+      <div class="field">
+        <label>Vibe</label>
+        <div class="chip-row" id="caption-vibe">
+          <div class="chip active" data-val="aesthetic">Aesthetic</div>
+          <div class="chip" data-val="funny">Funny</div>
+          <div class="chip" data-val="deep">Deep</div>
+          <div class="chip" data-val="savage">Savage</div>
+          <div class="chip" data-val="wholesome">Wholesome</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Platform</label>
+        <div class="chip-row" id="caption-platform">
+          <div class="chip active" data-val="Instagram">Instagram</div>
+          <div class="chip" data-val="WhatsApp">WhatsApp</div>
+          <div class="chip" data-val="Twitter/X">Twitter/X</div>
+        </div>
+      </div>
+      <button class="btn" onclick="generateCaption()">Generate 5 captions</button>
+    </div>
+    <div class="result" id="caption-result"></div>
+    <button class="copy-btn" id="caption-copy" style="display:none" onclick="copyText('caption-result')">Copy to clipboard</button>
+  </div>
+
+  <footer>Made with ViralAI — built by me!</footer>
+</div>
+
+<script>
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', i === j));
+  document.querySelectorAll('.panel').forEach((p, j) => p.classList.toggle('active', i === j));
+}
+
+function initChips(groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#' + groupId + ' .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    };
+  });
+}
+initChips('meme-style'); initChips('movie-genre'); initChips('caption-vibe'); initChips('caption-platform');
+
+function getActive(groupId) {
+  const el = document.querySelector('#' + groupId + ' .chip.active');
+  return el ? el.dataset.val : '';
+}
+
+const stories = {
+  dramatic: {
+    templates: [
+      (t) => `The silence before the storm.\n\nNo one warned ${t} would change everything. One ordinary Tuesday — it hit without warning. Hearts raced. Eyes widened. The world held its breath.\n\nSome moments define you. This was one of them.\n\n--- MEME CAPTION ---\n"Me vs ${t}" [dramatic zoom face meme]\nHashtags: #relatable #dramatic #facts`,
+      (t) => `Chapter 1: The ${t} Arc\n\nThey said it couldn't be done. They laughed. They doubted.\n\nBut nobody asked them. The mission was clear. The sacrifice — necessary. The comeback — legendary.\n\n--- MEME CAPTION ---\n"Nobody: ... Me dealing with ${t}:" [villain arc meme]\nHashtags: #villanarc #dramatic #nooneasked`
+    ]
+  },
+  funny: {
+    templates: [
+      (t) => `True story. 100% happened.\n\nSo there I was, minding my business, when ${t} decided to personally attack me. My brain: panic. My face: calm. My soul: already left the building.\n\nThe audacity. The betrayal. The buffoonery.\n\n--- MEME CAPTION ---\n"${t} showing up uninvited to ruin my day:" [distracted boyfriend meme]\nHashtags: #relatable #funny #sendhelp`,
+      (t) => `A documentary of my life:\n\n8:00 AM — Woke up, full of dreams\n8:01 AM — Remembered ${t} exists\n8:02 AM — Chose to ignore it\n8:03 AM — It found me anyway\n\nThe end. Subscribe for more trauma.\n\n--- MEME CAPTION ---\n"${t} and me in a committed toxic relationship" [couple meme]\nHashtags: #mylife #comedy #helpme`
+    ]
+  },
+  motivational: {
+    templates: [
+      (t) => `They never told you this about ${t}.\n\nIt looks impossible from the outside. But the people who made it through? They all say the same thing: "I almost quit. Then I didn't."\n\nYour story isn't over. The best chapter is being written right now.\n\n--- MEME CAPTION ---\n"You vs the version of you that survived ${t}" [glow up meme]\nHashtags: #motivation #growthmindset #keepgoing`
+    ]
+  },
+  cringe: {
+    templates: [
+      (t) => `POV: You and ${t} have history.\n\nYou tried to be mature. You really did. But then ${t} walked in wearing that smug little energy and suddenly you were 14 again making terrible decisions.\n\nNo regrets. (Many regrets.)\n\n--- MEME CAPTION ---\n"Me pretending I'm totally fine with ${t}" [smiling crying meme]\nHashtags: #cringe #npc #iamfine`
+    ]
+  },
+  savage: {
+    templates: [
+      (t) => `Hot take: ${t} didn't break me.\n\nIt tried. Oh it tried. But here's the thing about people who've been through real things — they stop flinching.\n\n${t}? Cute attempt. Next.\n\n--- MEME CAPTION ---\n"${t} thinking it has power over me:" [laughing meme]\nHashtags: #unbothered #savage #nottoday`
+    ]
+  }
+};
+
+const movieTemplates = [
+  (n, s, st, d, g) => `MOVIE TITLE: "${n}: The ${d.split(' ')[0]} Protocol"\n\nGenre: ${g}\n\nLogline: In a world where everyone plays it safe, one person dared to be different.\n\nACT 1 — THE ORIGIN\n${n} grew up with one gift the world couldn't understand: ${s}. But every hero has a shadow — and ${n}'s was ${st}.\n\nACT 2 — THE FALL\nJust when the dream of ${d} felt close enough to touch, everything collapsed. The nights got longer. The doubt got louder.\n\nACT 3 — THE RISE\nBut ${n} had one thing no one could take: the decision to try one more time.\n\nTagline: "They counted me out. I counted on myself."\n\nPost-credits scene: ${n} smiling, headphones in, already working on the next level.`,
+  (n, s, st, d, g) => `MOVIE TITLE: "${n} Unlimited"\n\nGenre: ${g}\n\nCAST: ${n} as themselves (nobody else could play this role)\n\nSYNOPSIS:\nEverybody has a story. ${n}'s story has ${s} as a superpower and ${st} as the final boss.\n\nSCENE 1: The world underestimates ${n}. Classic mistake.\nSCENE 2: ${st} hits hard. ${n} hits back harder.\nSCENE 3: The dream — ${d} — becomes reality not because it was easy, but because ${n} refused to let it be impossible.\n\nCRITICS SAY:\n"A must-watch. Relatable. Emotional. Real." — Your future self\n\nNow streaming on: Your life.`
+];
+
+const captionSets = {
+  aesthetic: {
+    Instagram: (desc) => `5 captions for your photo (${desc}):\n\n1. "soft life, loud soul"\n2. "this moment was mine before it was a memory"\n3. "not every beautiful thing needs an explanation"\n4. "chasing light, finding peace"\n5. "here. present. grateful."\n\nHashtags: #aesthetic #vibes #golden #softlife #presentmoment`,
+    WhatsApp: (desc) => `5 WhatsApp statuses:\n\n1. "living in the moment"\n2. "some chapters write themselves"\n3. "this is what happiness looks like"\n4. "no filter needed"\n5. "collecting moments, not things"`,
+    'Twitter/X': (desc) => `5 tweets:\n\n1. "not everything needs a caption. but here's one anyway."\n2. "if you know, you know."\n3. "living proof that good things happen"\n4. "this is the content. you're welcome."\n5. "no thoughts, just vibes"`
+  },
+  funny: {
+    Instagram: (desc) => `5 funny captions (${desc}):\n\n1. "I woke up like this. After 3 hours of prep."\n2. "Main character behavior. No notes."\n3. "My parents wanted a doctor. The universe had other plans."\n4. "Not me looking like I have my life together"\n5. "POV: you accidentally took a good photo"\n\nHashtags: #funny #relatable #maincharacter`,
+    WhatsApp: (desc) => `5 funny statuses:\n\n1. "unbothered, moisturized, thriving (mostly)"\n2. "living my best life on a budget"\n3. "the audacity of me, looking this good"\n4. "camera roll: 47 bad photos, 1 this"\n5. "I am not okay but I look okay"`,
+    'Twitter/X': (desc) => `5 funny tweets:\n\n1. "deleted 46 photos to get this one. no regrets."\n2. "me pretending I didn't plan this photo"\n3. "the villain origin story photo dropped"\n4. "okay the photo era is officially starting"\n5. "don't mind me just documenting the glow up"`
+  },
+  deep: {
+    Instagram: (desc) => `5 deep captions (${desc}):\n\n1. "growth looks different on everyone. this is mine."\n2. "you become who you choose to be in the in-between moments"\n3. "not everything that shapes you announces itself"\n4. "I am not who I was. I am who I chose to become."\n5. "some days you carry the weight. some days it carries you forward."\n\nHashtags: #deep #growth #mindset`,
+    WhatsApp: (desc) => `5 deep statuses:\n\n1. "still becoming"\n2. "peace is not a place, it's a practice"\n3. "every version of me led here"\n4. "the journey was always worth it"\n5. "I am exactly where I need to be"`,
+    'Twitter/X': (desc) => `5 deep tweets:\n\n1. "healing is not linear and neither am I"\n2. "soft on the outside, iron on the inside"\n3. "the version of me from 2 years ago would be shocked"\n4. "you don't always get to choose what happens. you choose what it means."\n5. "be the person you needed when you were younger"`
+  },
+  savage: {
+    Instagram: (desc) => `5 savage captions (${desc}):\n\n1. "I didn't come this far to only come this far."\n2. "revenge? no. results? always."\n3. "your opinion of me is not my responsibility"\n4. "doing great, thanks for worrying"\n5. "the comeback was always part of the plan"\n\nHashtags: #savage #unbothered #winning`,
+    WhatsApp: (desc) => `5 savage statuses:\n\n1. "not for everyone. that's fine."\n2. "they watched. I won."\n3. "the glow up is real and it's personal"\n4. "I don't need luck. I have strategy."\n5. "too focused to be bothered"`,
+    'Twitter/X': (desc) => `5 savage tweets:\n\n1. "not taking constructive criticism at this time"\n2. "blocked and flourishing"\n3. "they said it couldn't be done. they were not me."\n4. "soft block, hard goals"\n5. "the audacity to still be winning"`
+  },
+  wholesome: {
+    Instagram: (desc) => `5 wholesome captions (${desc}):\n\n1. "grateful for every little thing"\n2. "the people around me make me better"\n3. "this is what joy looks like"\n4. "small moments, big meaning"\n5. "life is so good when you notice the good"\n\nHashtags: #wholesome #grateful #blessed #joy`,
+    WhatsApp: (desc) => `5 wholesome statuses:\n\n1. "thankful for today"\n2. "happy heart, full life"\n3. "love what you have"\n4. "smile more, stress less"\n5. "today was a good day"`,
+    'Twitter/X': (desc) => `5 wholesome tweets:\n\n1. "just wanted to say life is good sometimes"\n2. "appreciate the small stuff, it adds up"\n3. "sending good energy to everyone reading this"\n4. "choose joy, it's always available"\n5. "today I am grateful and I wanted to share that"`
+  }
+};
+
+function generateMeme() {
+  const topic = document.getElementById('meme-topic').value.trim() || 'random things';
+  const style = getActive('meme-style');
+  const templates = stories[style]?.templates || stories.dramatic.templates;
+  const fn = templates[Math.floor(Math.random() * templates.length)];
+  const res = document.getElementById('meme-result');
+  res.textContent = fn(topic);
+  res.classList.add('show');
+  document.getElementById('meme-copy').style.display = 'inline-block';
+}
+
+function generateMovie() {
+  const name = document.getElementById('movie-name').value.trim() || 'The Hero';
+  const strength = document.getElementById('movie-strength').value.trim() || 'resilience';
+  const struggle = document.getElementById('movie-struggle').value.trim() || 'self-doubt';
+  const dream = document.getElementById('movie-dream').value.trim() || 'changing the world';
+  const genre = getActive('movie-genre');
+  const fn = movieTemplates[Math.floor(Math.random() * movieTemplates.length)];
+  const res = document.getElementById('movie-result');
+  res.textContent = fn(name, strength, struggle, dream, genre);
+  res.classList.add('show');
+  document.getElementById('movie-copy').style.display = 'inline-block';
+}
+
+function generateCaption() {
+  const desc = document.getElementById('caption-desc').value.trim() || 'a great moment';
+  const vibe = getActive('caption-vibe');
+  const platform = getActive('caption-platform');
+  const set = captionSets[vibe]?.[platform] || captionSets.aesthetic.Instagram;
+  const res = document.getElementById('caption-result');
+  res.textContent = set(desc);
+  res.classList.add('show');
+  document.getElementById('caption-copy').style.display = 'inline-block';
+}
+
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
+}
+</script>
+</body>
+</html>
